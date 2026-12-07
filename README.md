@@ -56,4 +56,4 @@ Demonstrates the payment workflow without integrating an external payment gatewa
 - Database: [Add your database]
 
 ## Admin Dashboard Preview
-![Admin Dashboard](docs/Dashboard.png
+[Admin Dashboard](docs/Dashboard.png)
