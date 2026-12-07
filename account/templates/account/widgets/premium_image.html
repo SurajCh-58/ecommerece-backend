@@ -1,0 +1,110 @@
+<div class="pi-widget">
+  <div class="pi-avatar">
+    <img class="pi-img" alt=""
+         {% if widget.is_initial %}src="{{ widget.value.url }}" data-original="{{ widget.value.url }}"{% else %}hidden{% endif %}>
+    <span class="material-symbols-outlined pi-ph" {% if widget.is_initial %}hidden{% endif %}>person</span>
+  </div>
+
+  <div class="pi-body">
+    <div class="pi-title">Profile photo</div>
+    <div class="pi-hint">JPG, PNG or WebP. Square images look best.</div>
+
+    <div class="pi-actions">
+      <input type="file" name="{{ widget.name }}" {% include "django/forms/widgets/attrs.html" %}>
+      <label for="{{ widget.attrs.id }}" class="pi-btn">
+        <span class="material-symbols-outlined">upload</span>
+        {% if widget.is_initial %}Change photo{% else %}Upload photo{% endif %}
+      </label>
+      <span class="pi-filename"></span>
+
+      {% if not widget.required and widget.is_initial %}
+        <label class="pi-remove">
+          <input type="checkbox" class="pi-clear"
+                 name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}">
+          <span>Remove</span>
+        </label>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .pi-widget { display:flex; align-items:center; gap:20px; padding:16px;
+    border:1px solid rgba(128,128,128,.25); border-radius:14px;
+    background:rgba(128,128,128,.04); max-width:560px; }
+  .pi-avatar { width:88px; height:88px; flex:none; border-radius:50%; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(128,128,128,.12);
+    box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--color-primary-500, #8b5cf6),
+               0 6px 18px rgba(0,0,0,.12); }
+  .dark .pi-avatar { box-shadow:0 0 0 3px #111827, 0 0 0 5px var(--color-primary-500, #8b5cf6),
+               0 6px 18px rgba(0,0,0,.4); }
+  .pi-img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pi-ph { font-size:44px; opacity:.45; }
+  .pi-widget [hidden] { display:none !important; }
+  .pi-title { font-weight:600; font-size:14px; }
+  .pi-hint { font-size:12px; opacity:.6; margin:2px 0 12px; }
+  .pi-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+
+  .pi-widget input[type=file] { position:absolute; width:1px; height:1px;
+    opacity:0; overflow:hidden; }
+  .pi-btn { display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+    padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600; color:#fff;
+    background:var(--color-primary-600, #7c3aed);
+    box-shadow:0 1px 2px rgba(0,0,0,.15); transition:all .15s ease; }
+  .pi-btn .material-symbols-outlined { font-size:18px; }
+  .pi-btn:hover { filter:brightness(1.1); transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(0,0,0,.2); }
+  .pi-widget input[type=file]:focus-visible + .pi-btn {
+    outline:2px solid var(--color-primary-400, #a78bfa); outline-offset:2px; }
+
+  .pi-filename { font-size:12px; opacity:.7; max-width:180px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pi-remove { display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+    font-size:13px; color:#dc2626; }
+  .pi-remove input { accent-color:#dc2626; }
+</style>
+
+<script>
+  (function () {
+    if (window.__piBound) return;
+    window.__piBound = true;
+
+    document.addEventListener("change", function (e) {
+      var t = e.target;
+      var w = t.closest && t.closest(".pi-widget");
+      if (!w) return;
+
+      var img = w.querySelector(".pi-img");
+      var ph = w.querySelector(".pi-ph");
+      var name = w.querySelector(".pi-filename");
+      var clear = w.querySelector(".pi-clear");
+      var original = img.getAttribute("data-original");
+
+      if (t.type === "file") {
+        var f = t.files && t.files[0];
+        if (!f) return;
+        name.textContent = f.name;
+        if (clear) clear.checked = false;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          img.src = ev.target.result;
+          img.hidden = false;
+          ph.hidden = true;
+        };
+        r.readAsDataURL(f);
+      } else if (t.classList.contains("pi-clear")) {
+        if (t.checked) {
+          img.hidden = true;
+          ph.hidden = false;
+          name.textContent = "";
+          w.querySelector("input[type=file]").value = "";
+        } else if (original) {
+          img.src = original;
+          img.hidden = false;
+          ph.hidden = true;
+        }
+      }
+    });
+  })();
+</script>

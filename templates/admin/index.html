@@ -1,0 +1,108 @@
+{% extends 'admin/base.html' %}
+{% load i18n static %}
+
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block title %}Dashboard | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v={% now 'U' %}">
+{% endblock %}
+
+{% block content %}
+<div class="nx" id="nx-dash">
+
+    <header class="nx-head">
+        <div>
+            <h1 class="nx-title">Store Overview</h1>
+            <p class="nx-sub">Real-time sales &amp; customer analytics</p>
+        </div>
+        <div class="nx-head-right">
+            <span class="nx-demo-badge" id="nx-demo-badge" hidden
+                  title="Some widgets show sample data until real activity is recorded.">
+                <span class="nx-dot"></span> Demo data
+            </span>
+            <div class="nx-summary" id="nx-summary"></div>
+            <button type="button" class="nx-icon-btn" id="nx-refresh" aria-label="Refresh dashboard" title="Refresh">
+                <span class="material-symbols-outlined">refresh</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="nx-kpis" id="nx-kpis" aria-label="Key metrics"></section>
+
+    <section class="nx-row nx-row-main">
+        <article class="nx-card">
+            <div class="nx-card-head">
+                <div>
+                    <h2 class="nx-card-title"><span id="nx-main-title">Revenue</span> <span class="nx-chip" id="nx-main-demo" hidden>Demo</span></h2>
+                    <p class="nx-card-sub" id="nx-main-sub"></p>
+                </div>
+                <div class="nx-seg" id="nx-range" role="tablist" aria-label="Time range">
+                    <button type="button" data-range="7d">7D</button>
+                    <button type="button" data-range="30d">30D</button>
+                    <button type="button" data-range="6m">6M</button>
+                </div>
+            </div>
+            <div class="nx-stats" id="nx-main-stats"></div>
+            <div class="nx-canvas nx-canvas-main"><canvas id="nx-main"></canvas></div>
+        </article>
+
+        <article class="nx-card">
+            <div class="nx-card-head">
+                <div>
+                    <h2 class="nx-card-title">Stock by Category <span class="nx-chip" id="nx-donut-demo" hidden>Demo</span></h2>
+                    <p class="nx-card-sub">Units currently in inventory</p>
+                </div>
+            </div>
+            <div class="nx-donut-wrap">
+                <div class="nx-canvas nx-canvas-donut"><canvas id="nx-donut"></canvas></div>
+                <div class="nx-donut-center" aria-live="polite">
+                    <strong id="nx-dc-val">0</strong>
+                    <span id="nx-dc-lbl">Total units</span>
+                </div>
+            </div>
+            <ul class="nx-legend" id="nx-legend"></ul>
+        </article>
+    </section>
+
+    <section class="nx-row nx-row-bottom">
+        <article class="nx-card">
+            <div class="nx-card-head">
+                <div>
+                    <h2 class="nx-card-title">Activity by Weekday <span class="nx-chip" id="nx-bar-demo" hidden>Demo</span></h2>
+                    <p class="nx-card-sub">Last 12 weeks</p>
+                </div>
+                <div class="nx-seg" id="nx-bar-toggle" role="tablist" aria-label="Activity metric">
+                    <button type="button" data-metric="signups">Signups</button>
+                    <button type="button" data-metric="orders">Orders</button>
+                </div>
+            </div>
+            <div class="nx-canvas nx-canvas-bar"><canvas id="nx-bar"></canvas></div>
+        </article>
+
+        <article class="nx-card">
+            <div class="nx-card-head nx-card-head-wrap">
+                <div class="nx-seg nx-seg-tabs" id="nx-tabs" role="tablist" aria-label="Tables">
+                    <button type="button" data-tab="registrations">Registrations</button>
+                    <button type="button" data-tab="low_stock">Low stock</button>
+                    <button type="button" data-tab="orders">Orders</button>
+                </div>
+                <label class="nx-search">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="search" id="nx-search" placeholder="Filter..." autocomplete="off">
+                </label>
+            </div>
+            <div class="nx-table-wrap">
+                <table class="nx-table" id="nx-table"></table>
+            </div>
+            <p class="nx-table-foot"><span class="nx-chip" id="nx-table-demo" hidden>Demo</span></p>
+        </article>
+    </section>
+</div>
+
+{{ dashboard|json_script:"nx-data" }}
+<script src="{% static 'js/dashboard.js' %}?v={% now 'U' %}" defer></script>
+{% endblock %}
